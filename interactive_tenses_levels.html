@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Tenses Trainer</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; background-color: #f7f7f7; margin: 0; padding: 0;}
+    h1 { background-color: #4CAF50; color: white; padding: 15px; margin: 0;}
+    table { margin: 20px auto; border-collapse: collapse; }
+    td { width: 180px; height: 100px; border: 1px solid #999; cursor: pointer; font-size: 14px; font-weight: bold; }
+    .simple { background-color: #d9ead3; }
+    .continuous { background-color: #cfe2f3; }
+    .perfect { background-color: #fce5cd; }
+    .perfect-continuous { background-color: #ead1dc; }
+    .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; 
+             width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+    .modal-content { background-color: white; margin: 10% auto; padding: 20px; border-radius: 8px; width: 80%; max-width: 500px; }
+    .close { color: #aaa; float: right; font-size: 28px; cursor: pointer; }
+    button { background-color: #4CAF50; color: white; padding: 10px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #45a049; }
+    #trainer { margin: 20px; padding: 20px; border-radius: 10px; display: none; }
+    .easy { background-color: #e3fcec; }
+    .medium { background-color: #fff6d1; }
+    .hard { background-color: #fde2e2; }
+</style>
+</head>
+<body>
+
+<h1>English Tenses Interactive Table + Trainer</h1>
+<table>
+    <tr>
+        <td class="simple" onclick="showInfo('Past Simple', 'did + V1 / V2(-ed)', 'The engineer inspected the site yesterday.', 'The engineer did not inspect the site yesterday.', 'Did the engineer inspect the site yesterday?')">Past Simple</td>
+        <td class="simple" onclick="showInfo('Present Simple', 'do/does + V1 (-s)', 'The architect designs houses.', 'The architect does not design houses.', 'Does the architect design houses?')">Present Simple</td>
+        <td class="simple" onclick="showInfo('Future Simple', 'will + V1', 'The team will build a new office.', 'The team will not build a new office.', 'Will the team build a new office?')">Future Simple</td>
+    </tr>
+    <tr>
+        <td class="continuous" onclick="showInfo('Past Continuous', 'was/were + V-ing', 'They were repairing the bridge at 5 p.m.', 'They were not repairing the bridge at 5 p.m.', 'Were they repairing the bridge at 5 p.m.?')">Past Continuous</td>
+        <td class="continuous" onclick="showInfo('Present Continuous', 'am/is/are + V-ing', 'The contractor is checking the plans now.', 'The contractor is not checking the plans now.', 'Is the contractor checking the plans now?')">Present Continuous</td>
+        <td class="continuous" onclick="showInfo('Future Continuous', 'will be + V-ing', 'We will be delivering materials tomorrow morning.', 'We will not be delivering materials tomorrow morning.', 'Will we be delivering materials tomorrow morning?')">Future Continuous</td>
+    </tr>
+    <tr>
+        <td class="perfect" onclick="showInfo('Past Perfect', 'had + V3', 'The workers had finished the wall before lunch.', 'The workers had not finished the wall before lunch.', 'Had the workers finished the wall before lunch?')">Past Perfect</td>
+        <td class="perfect" onclick="showInfo('Present Perfect', 'have/has + V3', 'The project manager has approved the new plan.', 'The project manager has not approved the new plan.', 'Has the project manager approved the new plan?')">Present Perfect</td>
+        <td class="perfect" onclick="showInfo('Future Perfect', 'will have + V3', 'We will have completed the road by next month.', 'We will not have completed the road by next month.', 'Will we have completed the road by next month?')">Future Perfect</td>
+    </tr>
+    <tr>
+        <td class="perfect-continuous" onclick="showInfo('Past Perfect Continuous', 'had been + V-ing', 'The team had been working for three hours before the break.', 'The team had not been working for three hours before the break.', 'Had the team been working for three hours before the break?')">Past Perfect Continuous</td>
+        <td class="perfect-continuous" onclick="showInfo('Present Perfect Continuous', 'have/has been + V-ing', 'The engineers have been building the bridge since January.', 'The engineers have not been building the bridge since January.', 'Have the engineers been building the bridge since January?')">Present Perfect Continuous</td>
+        <td class="perfect-continuous" onclick="showInfo('Future Perfect Continuous', 'will have been + V-ing', 'By next week, we will have been testing the equipment for two months.', 'By next week, we will not have been testing the equipment for two months.', 'Will we have been testing the equipment for two months by next week?')">Future Perfect Continuous</td>
+    </tr>
+</table>
+
+<button onclick="startTrainer()">Тренировка</button>
+
+<div id="trainer" class="easy">
+    <h2>Тренировка (<span id="levelName">Лёгкий</span> уровень)</h2>
+    <p id="question"></p>
+    <input type="text" id="answer" placeholder="Ваш ответ">
+    <div>
+        <button onclick="checkAnswer()">Проверить</button>
+        <button onclick="showCorrect()">Показать ответ</button>
+        <button onclick="nextQuestion()">Следующее</button>
+    </div>
+    <p>Очки: <span id="score">0</span></p>
+</div>
+
+<div id="myModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle"></h2>
+    <p><strong>Formula:</strong> <span id="formula"></span></p>
+    <p><strong>Affirmative:</strong> <span id="affirmative"></span></p>
+    <p><strong>Negative:</strong> <span id="negative"></span></p>
+    <p><strong>Question:</strong> <span id="questionModal"></span></p>
+  </div>
+</div>
+
+<script>
+let score = 0;
+let level = 1; // 1 - easy, 2 - medium, 3 - hard
+let currentCorrect = "";
+
+const easyQuestions = [
+    ["(Present Continuous) The architect ___ (check) the new design now.", "is checking"],
+    ["(Past Simple) The builders ___ (finish) the wall yesterday.", "finished"],
+    ["(Future Simple) We ___ (start) the project next week.", "will start"]
+];
+
+const mediumQuestions = [
+    ["(Present Perfect) The contractor ___ (approve) the materials already.", "has approved"],
+    ["(Future Continuous) This time tomorrow, we ___ (inspect) the bridge.", "will be inspecting"],
+    ["(Past Continuous) They ___ (repair) the road when the rain started.", "were repairing"]
+];
+
+const hardQuestions = [
+    ["(Present Perfect + Future Continuous) We ___ (complete) the report, and tomorrow at 10 we ___ (discuss) it with the client.", "have completed / will be discussing"],
+    ["(Past Perfect + Past Continuous) The workers ___ (finish) the roof, while the electricians ___ (install) the wiring.", "had finished / were installing"],
+    ["(Future Perfect + Present Simple) By next year, we ___ (build) 10 houses, which our company usually ___ (sell) quickly.", "will have built / sells"]
+];
+
+function startTrainer() {
+    document.getElementById("trainer").style.display = "block";
+    nextQuestion();
+}
+
+function nextQuestion() {
+    let questionSet;
+    let levelName;
+    let trainerDiv = document.getElementById("trainer");
+
+    if (level === 1) { questionSet = easyQuestions; levelName = "Лёгкий"; trainerDiv.className = "easy"; }
+    else if (level === 2) { questionSet = mediumQuestions; levelName = "Средний"; trainerDiv.className = "medium"; }
+    else { questionSet = hardQuestions; levelName = "Сложный"; trainerDiv.className = "hard"; }
+
+    const q = questionSet[Math.floor(Math.random() * questionSet.length)];
+    document.getElementById("question").innerText = q[0];
+    document.getElementById("levelName").innerText = levelName;
+    currentCorrect = q[1];
+    document.getElementById("answer").value = "";
+}
+
+function checkAnswer() {
+    const userAnswer = document.getElementById("answer").value.trim();
+    if (userAnswer.toLowerCase() === currentCorrect.toLowerCase()) {
+        score++;
+        if (score % 3 === 0 && level < 3) { level++; } // Переход на следующий уровень каждые 3 правильных
+        alert("Верно!");
+        nextQuestion();
+    } else {
+        alert("Неверно, попробуйте ещё.");
+    }
+    document.getElementById("score").innerText = score;
+}
+
+function showCorrect() {
+    alert("Правильный ответ: " + currentCorrect);
+}
+
+function showInfo(title, formula, aff, neg, ques) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('formula').innerText = formula;
+    document.getElementById('affirmative').innerText = aff;
+    document.getElementById('negative').innerText = neg;
+    document.getElementById('questionModal').innerText = ques;
+    document.getElementById('myModal').style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById('myModal').style.display = "none";
+}
+
+window.onclick = function(event) {
+    if (event.target == document.getElementById('myModal')) {
+        closeModal();
+    }
+}
+</script>
+
+</body>
+</html>
